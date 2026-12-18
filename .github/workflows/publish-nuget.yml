@@ -43,7 +43,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p ./nupkgs
-          gh release download "${{ steps.release.outputs.tag }}" --pattern "*.nupkg" --dir ./nupkgs
+          gh release download "${{ steps.release.outputs.tag }}" --pattern "*.nupkg" --pattern "*.snupkg" --dir ./nupkgs
           echo "Downloaded packages:"
           ls -la ./nupkgs/
 

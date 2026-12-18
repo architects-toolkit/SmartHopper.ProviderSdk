@@ -7,7 +7,7 @@ This repository follows the ghjson-dotnet release asset model for `SmartHopper.P
 1. Run **Release 1 - Prepare Release** to open a `release-prep/<version>` PR.
 2. Merge that PR. **Release 2 - Tag on Merge** creates the bare version tag, drafts the GitHub Release, and opens the post-release development-version bump PR.
 3. Review and publish the draft release. **Release 3 - Build and Attach Release Assets** builds, tests, packs, signs, and attaches `SmartHopper.ProviderSdk.<version>.nupkg` and `.snupkg` files to the release.
-4. Run **Publish to NuGet** (`publish-nuget.yml`) manually, optionally first with `dry_run=true`. The workflow downloads the release assets and pushes them to nuget.org through OIDC trusted publishing.
+4. Run **Publish to NuGet** (`publish-nuget.yml`) manually, optionally first with `dry_run=true`. The workflow downloads the `.nupkg` and `.snupkg` release assets and pushes them to nuget.org through OIDC trusted publishing.
 
 The final NuGet push is intentionally a manual gate, matching ghjson-dotnet: release creation and package build are automated, while publication to the public package registry requires an explicit maintainer action.
 
