@@ -75,8 +75,11 @@ jobs:
       - name: Build
         run: dotnet build --configuration Release --no-restore -p:SignAssembly=true -p:AssemblyOriginatorKeyFile="${env:GITHUB_WORKSPACE}\signing.snk"
 
-      - name: Test
-        run: dotnet test --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage"
+      - name: Test cross-platform target and collect coverage
+        run: dotnet test --configuration Release --no-build --framework net7.0 --verbosity normal --collect:"XPlat Code Coverage"
+
+      - name: Test Windows target
+        run: dotnet test --configuration Release --no-build --framework net7.0-windows --verbosity normal
 
       - name: Build sample against packed SDK
         shell: pwsh
