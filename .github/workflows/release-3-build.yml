@@ -61,7 +61,7 @@ jobs:
         run: dotnet restore
 
       - name: Build Release
-        run: dotnet build --configuration Release --no-restore -p:SignAssembly=true -p:AssemblyOriginatorKeyFile=signing.snk
+        run: dotnet build --configuration Release --no-restore -p:SignAssembly=true -p:AssemblyOriginatorKeyFile="${env:GITHUB_WORKSPACE}\signing.snk"
 
       - name: Run tests
         run: dotnet test --configuration Release --no-build --verbosity normal
@@ -80,7 +80,7 @@ jobs:
           }
 
       - name: Pack NuGet packages
-        run: dotnet pack --configuration Release --no-build --output ./nupkgs -p:SignAssembly=true -p:AssemblyOriginatorKeyFile=signing.snk
+        run: dotnet pack --configuration Release --no-build --output ./nupkgs -p:SignAssembly=true -p:AssemblyOriginatorKeyFile="${env:GITHUB_WORKSPACE}\signing.snk"
 
       - name: Upload NuGet packages as artifacts
         uses: actions/upload-artifact@v6

@@ -73,7 +73,7 @@ jobs:
         run: dotnet restore
 
       - name: Build
-        run: dotnet build --configuration Release --no-restore -p:SignAssembly=true -p:AssemblyOriginatorKeyFile=signing.snk
+        run: dotnet build --configuration Release --no-restore -p:SignAssembly=true -p:AssemblyOriginatorKeyFile="${env:GITHUB_WORKSPACE}\signing.snk"
 
       - name: Test
         run: dotnet test --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage"
