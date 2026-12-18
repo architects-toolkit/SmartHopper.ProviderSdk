@@ -1,0 +1,26 @@
+<!--
+  SmartHopper Provider SDK
+  Copyright (c) 2024-2026 Marc Roca Musach + SmartHopper Community
+
+  Licensed under the MIT License. See LICENSE in the repository root
+  for license information.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net7.0;net7.0-windows</TargetFrameworks>
+    <RootNamespace>SmartHopper.Providers.Sample</RootNamespace>
+    <AssemblyName>SmartHopper.Providers.Sample</AssemblyName>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>CS1591;NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SmartHopper.ProviderSdk" Version="$(Version)" />
+  </ItemGroup>
+
+</Project>

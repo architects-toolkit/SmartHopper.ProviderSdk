@@ -1,0 +1,63 @@
+/*
+ * SmartHopper Provider SDK
+ * Copyright (c) 2024-2026 Marc Roca Musach + SmartHopper Community
+ *
+ * Licensed under the MIT License. See LICENSE in the repository root
+ * for license information.
+ */
+
+using System.Collections.Generic;
+using System.Threading;
+namespace SmartHopper.ProviderSdk.Streaming
+{
+    using SmartHopper.ProviderSdk.AICall.Core.Requests;
+    using SmartHopper.ProviderSdk.AICall.Core.Returns;
+    /// <summary>
+    /// Defines the contract for provider-specific streaming adapters that yield incremental AIReturn deltas.
+    /// </summary>
+    public interface IStreamingAdapter
+    {
+        /// <summary>
+        /// Streams incremental AIReturn deltas for the given request.
+        /// Implementations must honor cancellation and avoid unbounded buffering.
+        /// </summary>
+        /// <param name="request">The structured SmartHopper request.</param>
+        /// <param name="options">Streaming options controlling coalescing/backpressure.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>An async sequence of AIReturn deltas suitable for incremental UI rendering.</returns>
+        IAsyncEnumerable<AIReturn> StreamAsync(
+            AIRequestCall request,
+            StreamingOptions options,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Normalizes a provider-specific delta to a common format.
+        /// Default implementation returns the delta unchanged.
+        /// Override to handle provider-specific quirks (e.g., reasoning content, tool call formats).
+        /// </summary>
+        /// <param name="delta">The raw delta from the provider.</param>
+        /// <returns>The normalized delta in a consistent format.</returns>
+        AIReturn NormalizeDelta(AIReturn delta) => delta;
+    }
+
+    /// <summary>
+    /// Options controlling streaming behavior such as token coalescing and buffering.
+    /// </summary>
+    public sealed class StreamingOptions
+    {
+        /// <summary>
+        /// When true, tokens are coalesced into larger chunks using CoalesceDelayMs.
+        /// </summary>
+        public bool CoalesceTokens { get; set; } = true;
+
+        /// <summary>
+        /// Delay window in milliseconds to accumulate tokens before emitting a delta.
+        /// </summary>
+        public int CoalesceDelayMs { get; set; } = 40;
+
+        /// <summary>
+        /// Preferred chunk size in characters when coalescing tokens.
+        /// </summary>
+        public int PreferredChunkSize { get; set; } = 64;
+    }
+}

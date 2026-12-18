@@ -1,0 +1,103 @@
+name: 🔨 CI Build & Test
+
+# Description: Builds the solution and runs tests on every push and PR.
+# This is a required check for PRs targeting main, release/*, and hotfix/* branches.
+#
+# Triggers:
+# - Push to main
+# - Pull requests targeting main, release/*, or hotfix/*
+# - Merge queue (merge_group) checks for protected branches
+# - Manual dispatch (used to run required checks on automation-created PRs)
+#
+# Permissions:
+# - contents:read - Required to read repository content
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches:
+      - main
+      - 'release/**'
+      - 'hotfix/**'
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number (informational)
+        required: false
+        type: string
+      base_ref:
+        description: Pull request base branch (informational)
+        required: false
+        type: string
+      pr_title:
+        description: Pull request title (informational)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: 🔨 Build & Test
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        dotnet-version: ['7.0.x']
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup .NET ${{ matrix.dotnet-version }}
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ matrix.dotnet-version }}
+
+      - name: Prepare strong-name key
+        shell: pwsh
+        env:
+          SIGNING_SNK_BASE64: ${{ secrets.SIGNING_SNK_BASE64 }}
+        run: |
+          if (-not [string]::IsNullOrWhiteSpace("$env:SIGNING_SNK_BASE64")) {
+            pwsh -ExecutionPolicy Bypass -File .\tools\Sign-StrongNames.ps1 -Base64 "$env:SIGNING_SNK_BASE64"
+          } else {
+            Write-Host "No signing secret available; generating a temporary CI key."
+            pwsh -ExecutionPolicy Bypass -File .\tools\Sign-StrongNames.ps1 -Generate
+          }
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore -p:SignAssembly=true -p:AssemblyOriginatorKeyFile=signing.snk
+
+      - name: Test
+        run: dotnet test --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage"
+
+      - name: Build sample against packed SDK
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "packages")) {
+            Write-Error "Expected NuGet package output folder 'packages' was not created."
+            exit 1
+          }
+          Push-Location "samples/SmartHopper.Providers.Sample"
+          try {
+            dotnet restore --configfile NuGet.config
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            dotnet build --configuration Release --no-restore
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            Pop-Location
+          }
+
+      - name: Upload coverage reports
+        uses: codecov/codecov-action@v6
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          files: "**/coverage.cobertura.xml"
+          fail_ci_if_error: false

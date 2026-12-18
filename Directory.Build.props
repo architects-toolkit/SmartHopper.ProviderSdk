@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <PropertyGroup>
+    <Version>1.0.0-dev.261218</Version>
+    <Authors>Marc Roca Musach + SmartHopper Community</Authors>
+    <Company>Architect's Toolkit</Company>
+    <Copyright>Copyright (c) 2024-2026 Marc Roca Musach + SmartHopper Community</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/architects-toolkit/SmartHopper.ProviderSdk</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/architects-toolkit/SmartHopper.ProviderSdk</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisMode>AllEnabledByDefault</AnalysisMode>
+    <CodeAnalysisRuleSeverity>warning</CodeAnalysisRuleSeverity>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="StyleCop.Analyzers" Version="1.1.118" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- System.Drawing is supplied by Rhino at runtime. Keep the package as a
+       compile-time-only reference so the SDK remains buildable cross-platform
+       without copying unsupported runtime assets into provider packages. -->
+  <ItemGroup>
+    <PackageReference Include="System.Drawing.Common" Version="8.0.11" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

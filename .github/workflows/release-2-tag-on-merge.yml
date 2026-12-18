@@ -1,0 +1,211 @@
+name: Release 2 - Tag on Release Preparation Merge
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+      - 'release/**'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release from the checked-out ref
+        required: true
+        type: string
+
+concurrency:
+  group: release-tag-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  release:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.merged == true &&
+      startsWith(github.head_ref, 'release-prep/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.release-info.outputs.version }}
+    steps:
+      - name: Checkout release merge commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Read release version
+        id: release-info
+        uses: ./.github/actions/versioning/get-version
+
+      - name: Validate manual version
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          ACTUAL_VERSION: ${{ steps.release-info.outputs.version }}
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$ACTUAL_VERSION" != "$REQUESTED_VERSION" ]]; then
+            echo "::error::Directory.Build.props contains '$ACTUAL_VERSION', not requested version '$REQUESTED_VERSION'." >&2
+            exit 1
+          fi
+
+      - name: Validate release version and existing tag
+        shell: bash
+        env:
+          VERSION: ${{ steps.release-info.outputs.version }}
+        run: |
+          set -euo pipefail
+          git fetch --tags
+          # Legacy releases used a v prefix; both forms must be treated as taken.
+          for CANDIDATE in "$VERSION" "v$VERSION"; do
+            if git tag --list "$CANDIDATE" | grep -Fxq "$CANDIDATE" ||
+              git ls-remote --exit-code --refs origin "refs/tags/$CANDIDATE" >/dev/null 2>&1; then
+              echo "::error::Release tag '$CANDIDATE' already exists." >&2
+              exit 1
+            fi
+          done
+
+      - name: Create annotated release tag
+        shell: bash
+        env:
+          VERSION: ${{ steps.release-info.outputs.version }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          GH_TOKEN: ${{ secrets.STABILITY_PAT_TOKEN }}
+          TAGGER_NAME: ${{ vars.SMARTHOPPER_SDK_BOT_NAME || 'github-actions' }}
+          TAGGER_EMAIL: ${{ vars.SMARTHOPPER_SDK_BOT_EMAIL || 'github-actions@users.noreply.github.com' }}
+        run: |
+          set -euo pipefail
+          # Old release tags contain `.github/workflows/` files. The
+          # GITHUB_TOKEN cannot hold the `workflow` scope, so both `git push`
+          # and the REST API reject the tag creation. Use the repo's
+          # `STABILITY_PAT_TOKEN` secret (a classic PAT with `repo` + `workflow`
+          # scopes) instead.
+          TAG_OBJECT=$(gh api -X POST "repos/${{ github.repository }}/git/tags" \
+            -f "tag=${VERSION}" \
+            -f "message=Release ${VERSION}" \
+            -f "object=${MERGE_SHA}" \
+            -f "type=commit" \
+            -f "tagger[name]=${TAGGER_NAME}" \
+            -f "tagger[email]=${TAGGER_EMAIL}" \
+            -f "tagger[date]=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --jq '.sha')
+          gh api -X POST "repos/${{ github.repository }}/git/refs" \
+            -f "ref=refs/tags/${VERSION}" \
+            -f "sha=${TAG_OBJECT}" \
+            --silent
+
+      - name: Determine prerelease status
+        id: prerelease
+        shell: bash
+        env:
+          VERSION: ${{ steps.release-info.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$VERSION" == *-* ]]; then
+            echo "is-prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is-prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate GitHub release notes
+        id: github-release-notes
+        uses: actions/github-script@v9
+        env:
+          RELEASE_VERSION: ${{ steps.release-info.outputs.version }}
+          TARGET_COMMIT: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+        with:
+          script: |
+            const releaseNotes = await github.rest.repos.generateReleaseNotes({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tag_name: process.env.RELEASE_VERSION,
+              target_commitish: process.env.TARGET_COMMIT,
+            });
+            core.setOutput('changelog', releaseNotes.data.body);
+
+      - name: Generate release notes
+        id: release-notes
+        uses: ./.github/actions/documentation/generate-release-notes
+        with:
+          version: ${{ steps.release-info.outputs.version }}
+          mistral-api-key: ${{ secrets.MISTRAL_API_KEY }}
+          model: ${{ vars.MISTRAL_MODEL || 'mistral-large-4-0' }}
+
+      - name: Create draft GitHub Release
+        uses: softprops/action-gh-release@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.release-info.outputs.version }}
+          name: "SmartHopper.ProviderSdk ${{ steps.release-info.outputs.version }}"
+          body: |
+            ${{ steps.release-notes.outputs.body }}
+
+            ---
+
+            <details><summary>Auto-generated release notes</summary>
+
+            ${{ steps.github-release-notes.outputs.changelog }}
+
+            </details>
+          draft: true
+          prerelease: ${{ steps.prerelease.outputs.is-prerelease }}
+          target_commitish: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+
+      # No code mutation in this workflow: the release-prep PR (Release 1) is the
+      # only validated place version files change. The next development version
+      # is produced by the version-bump workflow.
+
+  notify-on-failure:
+    needs: [release]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open or update release failure issue
+        uses: actions/github-script@v9
+        env:
+          RELEASE_VERSION: ${{ needs.release.outputs.version || inputs.version || 'unknown' }}
+        with:
+          script: |
+            const version = process.env.RELEASE_VERSION;
+            const title = `⛔ Release failed: ${version}`;
+            const body = [
+              `The release workflow failed for version \`${version}\`.`,
+              '',
+              `**Run:** ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              `**Triggered by:** ${context.actor}`,
+              '',
+              'Inspect the failed step and retry only after resolving the underlying problem.',
+            ].join('\n');
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 100,
+            });
+            const existing = issues.find(issue => issue.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ['automated', 'status: needs attention'],
+              });
+            }
