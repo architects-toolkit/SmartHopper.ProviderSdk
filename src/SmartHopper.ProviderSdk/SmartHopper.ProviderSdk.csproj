@@ -20,6 +20,7 @@
     <Description>Stable, MIT-licensed SDK for building SmartHopper AI provider plugins (e.g. SmartHopper.Providers.OpenAI). Provides the contracts, base classes, request/response DTOs, model capability types, and host-injected abstractions a provider needs to talk to its API and describe its models.</Description>
     <PackageId>SmartHopper.ProviderSdk</PackageId>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>smarthopper;grasshopper;rhino;ai;provider;sdk</PackageTags>
     <RepositoryUrl>https://github.com/architects-toolkit/SmartHopper.ProviderSdk</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -35,6 +36,10 @@
 
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <PropertyGroup Condition="$(TargetFramework.Contains('-windows')) or $(TargetFramework.StartsWith('net4'))">
