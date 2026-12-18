@@ -37,6 +37,7 @@
 
   <!-- For Windows only builds -->
   <PropertyGroup Condition="$(TargetFramework.Contains('-windows'))">
+    <UseWindowsForms>true</UseWindowsForms>
     <DefineConstants>$(DefineConstants);WINDOWS;NET7_WINDOWS</DefineConstants>
   </PropertyGroup>
 

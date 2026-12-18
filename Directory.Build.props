@@ -25,7 +25,7 @@
   <!-- System.Drawing is supplied by Rhino at runtime. Keep the package as a
        compile-time-only reference so the SDK remains buildable cross-platform
        without copying unsupported runtime assets into provider packages. -->
-  <ItemGroup>
-    <PackageReference Include="System.Drawing.Common" Version="8.0.11" ExcludeAssets="runtime" PrivateAssets="all" />
+  <ItemGroup Condition="!$(TargetFramework.Contains('-windows'))">
+    <PackageReference Include="System.Drawing.Common" Version="8.0.11" ExcludeAssets="runtime" />
   </ItemGroup>
 </Project>
