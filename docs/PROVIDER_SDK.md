@@ -89,6 +89,8 @@ public sealed class MyProviderFactory : IAIProviderFactory
 
 The host instantiates the factory through an isolated `AssemblyLoadContext` so private dependencies of the provider don't leak into the rest of the SmartHopper process.
 
+`SmartHopper.ProviderSdk` itself is host-owned rather than provider-private. A provider distribution may carry its own private dependencies, but the host loader resolves the SDK assembly to the host's shared copy so interface types have one identity inside the Rhino process. The SDK assembly identity is therefore part of the compatibility contract even when a provider package happens to contain another SDK copy.
+
 ## SemVer & compatibility
 
 - The SDK uses Semantic Versioning. `MAJOR` is reserved for breaking provider contract changes.
