@@ -66,17 +66,24 @@ jobs:
       - name: Run tests
         run: dotnet test --configuration Release --no-build --verbosity normal
 
-      - name: Build sample against packed SDK
+      - name: Build samples against packed SDK
         shell: pwsh
         run: |
-          Push-Location "samples/SmartHopper.Providers.Sample"
-          try {
-            dotnet restore --configfile NuGet.config
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            dotnet build --configuration Release --no-restore
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          } finally {
-            Pop-Location
+          $samples = @(
+            "SmartHopper.Providers.Sample",
+            "SmartHopper.Providers.OpenAICompatibleSample",
+            "SmartHopper.Providers.CustomApiSample"
+          )
+          foreach ($sample in $samples) {
+            Push-Location "samples/$sample"
+            try {
+              dotnet restore --configfile NuGet.config
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              dotnet build --configuration Release --no-restore
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            } finally {
+              Pop-Location
+            }
           }
 
       - name: Pack NuGet packages
