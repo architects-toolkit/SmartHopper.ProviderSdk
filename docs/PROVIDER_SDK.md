@@ -95,6 +95,7 @@ The host instantiates the factory through an isolated `AssemblyLoadContext` so p
 
 - The SDK uses Semantic Versioning. `MAJOR` is reserved for breaking provider contract changes.
 - `AssemblyVersion` remains `<major>.0.0.0` across non-breaking minor/patch releases so existing provider binaries can bind to newer compatible SDK builds. Changing that version or the strong-name key is binary-breaking and must be treated as a major compatibility event.
+- `FileVersion` and informational version track the package release for diagnostics; they are not the stable binding identity.
 - Providers declare both `BuiltAgainstSdk` and `MinHostSdk` via assembly attributes.
 - At load time the host enforces `BuiltAgainstSdk.MAJOR == HostSdk.MAJOR` and `HostSdk >= provider.MinHostSdk`. Mismatches classify the provider as `Invalid` and block it with a clear diagnostic.
 - Two host majors cannot coexist in one Rhino process and this is documented as unsupported.
