@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-19
+
 ### Added
 
-- Initial standalone Provider SDK repository extracted from SmartHopper.
-- SDK build, test, release asset, and NuGet trusted-publishing workflows adapted from ghjson-dotnet, using a dedicated SDK strong-name key and a stable major-only assembly version for binary provider compatibility.
-- Sample community-provider scaffold validated against the locally packed NuGet package in CI.
+- Initial release of the standalone Provider SDK extracted from SmartHopper.
+- Strong-name signed assemblies with a dedicated SDK key and stable major-only assembly versioning to ensure binary compatibility for provider plugins.
+- Sample community provider scaffold for building custom providers.
 - Complete multi-file OpenAI-compatible and custom non-OpenAI sample providers covering settings, models, encoding, decoding, streaming, and batch lifecycle.

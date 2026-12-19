@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project>
   <PropertyGroup>
-    <Version>1.0.0-dev.261218</Version>
+    <Version>1.0.0</Version>
     <Authors>Marc Roca Musach + SmartHopper Community</Authors>
     <Company>Architect's Toolkit</Company>
     <Copyright>Copyright (c) 2024-2026 Marc Roca Musach + SmartHopper Community</Copyright>
