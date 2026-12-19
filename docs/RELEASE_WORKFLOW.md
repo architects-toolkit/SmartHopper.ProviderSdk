@@ -21,7 +21,7 @@ This repository uses the ghjson-dotnet branching and release automation, adapted
 - Prerelease stages use sequenced suffixes: `X.Y.Z-alpha.N`, `-beta.N`, `-rc.N`.
 - Release tags are bare versions, for example `1.0.0` or `1.1.0-beta.1`.
 
-The NuGet package version is independent from the SmartHopper application version. The provider contract compatibility version remains the assembly-level `SmartHopperProviderSdkVersion` metadata and follows SemVer.
+The NuGet package version is independent from the SmartHopper application version. The provider contract compatibility version remains the assembly-level `SmartHopperProviderSdkVersion` metadata and follows SemVer. `AssemblyVersion` is pinned to `<major>.0.0.0` for binary compatibility across non-breaking minor/patch releases; update it only together with a breaking contract major.
 
 ## Workflow map
 

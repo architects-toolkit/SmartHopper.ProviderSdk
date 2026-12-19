@@ -9,6 +9,8 @@
 
   <PropertyGroup>
     <TargetFrameworks>net7.0-windows;net7.0</TargetFrameworks>
+    <!-- Keep binary assembly identity stable across non-breaking 1.x package releases. -->
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <NoWarn>NU1701;NETSDK1086;SA1124;SA1200</NoWarn>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
