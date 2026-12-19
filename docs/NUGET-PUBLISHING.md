@@ -25,10 +25,19 @@ In nuget.org, add a Trusted Publishing policy with:
 ### GitHub repository secrets
 
 - `NUGET_USERNAME` — nuget.org profile username used by trusted publishing.
-- `SIGNING_SNK_BASE64` — Base64-encoded strong-name key used for official release assemblies. This must be the same strong-name key used by SmartHopper host releases; otherwise providers compiled against the currently shipped ProviderSdk assembly cannot bind to the NuGet-built assembly.
+- `SIGNING_SNK_BASE64` — Base64-encoded strong-name key dedicated to official `SmartHopper.ProviderSdk` release assemblies. It does not need to match the SmartHopper host key: host and provider assemblies keep their own strong-name identity and can reference an independently signed SDK assembly. Once the first SDK package is published, changing this key is binary-breaking for providers compiled against earlier SDK packages, so keep an offline backup of the `.snk`.
 - `STABILITY_PAT_TOKEN` — classic PAT with `repo` and `workflow` scopes, required by the copied release automation when tags or branches contain workflow files.
 
-Normal PR CI generates a temporary strong-name key when the signing secret is unavailable. Release builds must use the official key so package assembly identity remains stable.
+Normal PR CI generates a temporary strong-name key when the signing secret is unavailable. Release builds must use the stable SDK-specific official key so package assembly identity remains stable across versions.
+
+To create the SDK-specific key locally, run from the repository root on a Windows development machine:
+
+```powershell
+pwsh ./tools/Sign-StrongNames.ps1 -Generate
+pwsh ./tools/Sign-StrongNames.ps1 -Export
+```
+
+Paste the exported Base64 text into the `SIGNING_SNK_BASE64` GitHub secret, store `signing.snk` in secure offline backup/password-manager storage, and never commit it. The local generated file is covered by `.gitignore`.
 
 ## Package
 

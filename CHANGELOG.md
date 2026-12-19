@@ -10,5 +10,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Initial standalone Provider SDK repository extracted from SmartHopper.
-- SDK build, test, release asset, and NuGet trusted-publishing workflows adapted from ghjson-dotnet.
+- SDK build, test, release asset, and NuGet trusted-publishing workflows adapted from ghjson-dotnet, using a dedicated SDK strong-name key for stable package assembly identity.
 - Sample community-provider scaffold validated against the locally packed NuGet package in CI.

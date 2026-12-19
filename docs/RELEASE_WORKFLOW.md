@@ -56,7 +56,7 @@ The copied ghjson-dotnet automation also includes:
 ## Required repository configuration
 
 - `NUGET_USERNAME` secret for NuGet trusted publishing.
-- `SIGNING_SNK_BASE64` secret for official strong-named release assemblies. It must contain the same key used by SmartHopper host releases to preserve binary assembly identity.
+- `SIGNING_SNK_BASE64` secret for official strong-named release assemblies. Use a stable SDK-specific key backed up outside GitHub; it does not need to match the SmartHopper host key.
 - `STABILITY_PAT_TOKEN` secret with `repo` and `workflow` scopes for release branches/tags that contain workflow files.
 - Optional `SMARTHOPPER_SDK_BOT_NAME` / `SMARTHOPPER_SDK_BOT_EMAIL` variables for automation commits.
 - nuget.org Trusted Publishing policy targeting this repository and `publish-nuget.yml`.
