@@ -70,6 +70,15 @@ Provider assemblies discovered at runtime must match `SmartHopper.Providers.*.dl
 
 App-local providers win on duplicate-id conflicts (see plan §2.2).
 
+## Complete sample providers
+
+Two compilable end-to-end samples are included under `samples/`:
+
+- [`SmartHopper.Providers.OpenAICompatibleSample`](../samples/SmartHopper.Providers.OpenAICompatibleSample) — OpenAI Chat Completions-compatible encoding, decoding, tools, JSON output, SSE streaming, model metadata, settings, batch submission/polling/cancellation, and result parsing.
+- [`SmartHopper.Providers.CustomApiSample`](../samples/SmartHopper.Providers.CustomApiSample) — the same provider lifecycle for a deliberately non-OpenAI JSON contract, including custom `input[].parts[]`, newline-delimited streaming, and provider-specific batch result parsing.
+
+Both are split by concern (`Provider`, `.Messages`, `.Streaming`, `.Batch`, `Models`, `Settings`, `Factory`, and assembly metadata) to mirror the first-party provider layout while remaining small enough to copy.
+
 ## Minimal provider
 
 ```csharp

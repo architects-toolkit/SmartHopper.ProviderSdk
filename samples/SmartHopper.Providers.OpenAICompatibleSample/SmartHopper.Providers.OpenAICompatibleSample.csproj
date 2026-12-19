@@ -1,0 +1,30 @@
+<!--
+  SmartHopper Provider SDK
+  Copyright (c) 2024-2026 Marc Roca Musach + SmartHopper Community
+
+  Licensed under the MIT License. See LICENSE in the repository root
+  for license information.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net7.0;net7.0-windows</TargetFrameworks>
+    <RootNamespace>SmartHopper.Providers.OpenAICompatibleSample</RootNamespace>
+    <AssemblyName>SmartHopper.Providers.OpenAICompatibleSample</AssemblyName>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>CS1591;NU1701;SA1009;SA1116;SA1117;SA1124;SA1200;SA1202;SA1204;SA1600;SA1601;CA1308</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SmartHopper.ProviderSdk" Version="$(Version)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="provider.manifest.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -33,7 +33,7 @@ The SmartHopper host keeps ownership of provider discovery, trust verification, 
 
 ## Getting started
 
-Use the sample provider scaffold in [`samples/SmartHopper.Providers.Sample`](samples/SmartHopper.Providers.Sample) as the starting point. A minimal provider implements:
+Use the minimal scaffold in [`samples/SmartHopper.Providers.Sample`](samples/SmartHopper.Providers.Sample), or copy one of the complete multi-file references: [`samples/SmartHopper.Providers.OpenAICompatibleSample`](samples/SmartHopper.Providers.OpenAICompatibleSample) for OpenAI Chat Completions-compatible APIs and [`samples/SmartHopper.Providers.CustomApiSample`](samples/SmartHopper.Providers.CustomApiSample) for non-OpenAI wire formats. A provider implements:
 
 1. A class deriving from `AIProvider` or `AIProvider<T>`.
 2. An `IAIProviderFactory` implementation.
