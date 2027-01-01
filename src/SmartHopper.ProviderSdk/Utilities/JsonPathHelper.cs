@@ -1,6 +1,6 @@
-/*
+﻿/*
  * SmartHopper Provider SDK
- * Copyright (c) 2024-2026 Marc Roca Musach + SmartHopper Community
+ * Copyright (c) 2024-2027 Marc Roca Musach + SmartHopper Community
  *
  * Licensed under the MIT License. See LICENSE in the repository root
  * for license information.
